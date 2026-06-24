@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use App\Models\ChatMensaje;
 use App\Models\Inmueble;
 use App\Services\OpenAiService;
@@ -22,11 +23,12 @@ class ChatIaController extends Controller
         $respuesta = null;
 
         if ($ia->enabled()) {
-            // Catálogo reducido para el contexto
-            $catalogo = Inmueble::where('estado_propiedad','Disponible')
-                ->orderByDesc('destacado')->limit(20)
-                ->get(['id_inmueble','titulo','ciudad','barrio','valor','habitaciones','banos','area'])
-                ->toArray();
+            $catalogo = Cache::remember('chat_catalogo', 600, fn() =>
+                Inmueble::where('estado_propiedad','Disponible')
+                    ->orderByDesc('destacado')->limit(20)
+                    ->get(['id_inmueble','titulo','ciudad','barrio','valor','habitaciones','banos','area'])
+                    ->toArray()
+            );
 
             // Recuperar historial reciente
             $history = ChatMensaje::where('sesion',$sesion)

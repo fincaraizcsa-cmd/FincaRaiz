@@ -136,7 +136,8 @@ Route::post('/credito', [CreditoController::class, 'store'])
 */
 
 Route::post('/chat-ia', [ChatIaController::class, 'send'])
-    ->name('chat.send');
+    ->name('chat.send')
+    ->middleware('throttle:20,1');
 
 
 /*
@@ -153,7 +154,8 @@ Route::get('/login', [AuthController::class, 'showLogin'])
 
 // Procesar login
 Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.post');
+    ->name('login.post')
+    ->middleware('throttle:5,1');
 
 // Mostrar registro
 Route::get('/register', [AuthController::class, 'showRegister'])
@@ -174,6 +176,14 @@ Route::get('/forgot', [AuthController::class, 'showForgot'])
 // Enviar recuperación
 Route::post('/forgot', [AuthController::class, 'forgot'])
     ->name('password.forgot.post');
+
+// Mostrar formulario reset
+Route::get('/reset/{token}', [AuthController::class, 'showReset'])
+    ->name('password.reset');
+
+// Procesar reset
+Route::post('/reset', [AuthController::class, 'reset'])
+    ->name('password.reset.post');
 
 
 /*
@@ -254,22 +264,22 @@ Route::middleware(['agente'])
         ->name('dashboard.live');
 
     // Créditos
-    Route::get('/creditos', [AgentCreditoController::class, 'index']);
-    Route::get('/creditos/{id}', [AgentCreditoController::class, 'show']);
-    Route::post('/creditos/{id}/aprobar', [AgentCreditoController::class, 'aprobar']);
-    Route::post('/creditos/{id}/rechazar', [AgentCreditoController::class, 'rechazar']);
+    Route::get('/creditos', [AgentCreditoController::class, 'index'])->name('creditos.index');
+    Route::get('/creditos/{id}', [AgentCreditoController::class, 'show'])->name('creditos.show');
+    Route::post('/creditos/{id}/aprobar', [AgentCreditoController::class, 'aprobar'])->name('creditos.aprobar');
+    Route::post('/creditos/{id}/rechazar', [AgentCreditoController::class, 'rechazar'])->name('creditos.rechazar');
 
     // Exportaciones
-    Route::get('/creditos-reporte/pdf', [AgentCreditoController::class, 'reportePdf']);
-    Route::get('/creditos-reporte/excel', [AgentCreditoController::class, 'exportExcel']);
+    Route::get('/creditos-reporte/pdf', [AgentCreditoController::class, 'reportePdf'])->name('creditos.pdf');
+    Route::get('/creditos-reporte/excel', [AgentCreditoController::class, 'exportExcel'])->name('creditos.excel');
 
     // Solicitudes de información
-    Route::get('/solicitudes-informacion', [AgentInformacionController::class, 'index']);
-    Route::post('/solicitudes-informacion/{id}/atender', [AgentInformacionController::class, 'atender']);
-    Route::post('/solicitudes-informacion/{id}/cerrar', [AgentInformacionController::class, 'cerrar']);
+    Route::get('/solicitudes-informacion', [AgentInformacionController::class, 'index'])->name('solicitudes-informacion.index');
+    Route::post('/solicitudes-informacion/{id}/atender', [AgentInformacionController::class, 'atender'])->name('solicitudes-informacion.atender');
+    Route::post('/solicitudes-informacion/{id}/cerrar', [AgentInformacionController::class, 'cerrar'])->name('solicitudes-informacion.cerrar');
 
     // Propiedades asignadas al agente
-    Route::get('/propiedades', [AgentPropiedadController::class, 'index']);
+    Route::get('/propiedades', [AgentPropiedadController::class, 'index'])->name('propiedades.index');
 });
 
 

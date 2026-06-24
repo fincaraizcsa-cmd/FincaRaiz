@@ -8,15 +8,10 @@ use App\Models\Inmueble;
 
 class CreditoController extends Controller
 {
-    public const BANCOS = [
-        'Bancolombia','Davivienda','BBVA','Banco de Bogotá',
-        'Banco de Occidente','Scotiabank Colpatria','Banco Popular','Itaú'
-    ];
-
     public function form($id)
     {
         $inmueble = Inmueble::findOrFail($id);
-        $bancos = self::BANCOS;
+        $bancos = config('bancos');
         return view('pages.credito', compact('inmueble','bancos'));
     }
 
@@ -31,7 +26,7 @@ class CreditoController extends Controller
             'ingresos_mensuales' => 'required|numeric|min:0',
             'tipo_contrato'      => 'required|string|max:80',
             'empresa'            => 'nullable|string|max:150',
-            'banco'              => 'required|in:'.implode(',', self::BANCOS),
+            'banco'              => 'required|in:'.implode(',', config('bancos')),
             'valor_propiedad'    => 'required|numeric|min:0',
             'cuota_inicial'      => 'required|numeric|min:0',
             'comentarios'        => 'nullable|string|max:2000',

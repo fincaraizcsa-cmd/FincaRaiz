@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreInmuebleRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Inmueble;
 use App\Models\ImagenInmueble;
 use App\Models\TipoInmueble;
@@ -28,10 +30,9 @@ class PropertyController extends Controller
         ]);
     }
 
-    public function store(Request $r)
+    public function store(StoreInmuebleRequest $r)
     {
-        $data = $this->validateData($r);
-        $inmueble = Inmueble::create($data);
+        $inmueble = Inmueble::create($r->validated());
         $this->saveImages($r, $inmueble);
         return redirect()->route('admin.propiedades.index')->with('success','Propiedad creada');
     }
@@ -46,10 +47,10 @@ class PropertyController extends Controller
         ]);
     }
 
-    public function update(Request $r, $id)
+    public function update(StoreInmuebleRequest $r, $id)
     {
         $inmueble = Inmueble::findOrFail($id);
-        $inmueble->update($this->validateData($r));
+        $inmueble->update($r->validated());
         $this->saveImages($r, $inmueble);
         return redirect()->route('admin.propiedades.index')->with('success','Propiedad actualizada');
     }
@@ -60,48 +61,29 @@ class PropertyController extends Controller
         return back()->with('success','Propiedad eliminada');
     }
 
-    private function validateData(Request $r): array
-    {
-        return $r->validate([
-            'titulo' => 'required|max:150',
-            'id_tipo_inmueble' => 'required|integer',
-            'id_tipo_negocio' => 'required|integer',
-            'direccion' => 'nullable|max:150',
-            'ciudad' => 'nullable|max:100',
-            'barrio' => 'nullable|max:100',
-            'estrato' => 'nullable|integer',
-            'valor' => 'required|numeric',
-            'administracion' => 'nullable|numeric',
-            'area' => 'nullable|numeric',
-            'habitaciones' => 'nullable|integer',
-            'banos' => 'nullable|integer',
-            'garajes' => 'nullable|integer',
-            'antiguedad' => 'nullable|integer',
-            'descripcion' => 'nullable|string',
-            'latitud' => 'nullable|numeric',
-            'longitud' => 'nullable|numeric',
-            'estado' => 'required|in:disponible,vendido,arrendado,reservado,pausado',
-            'id_asesor' => 'nullable|integer',
-            'video_url' => 'nullable|url|max:255',
-        ]);
-    }
-
     private function saveImages(Request $r, Inmueble $inmueble): void
     {
         if ($r->hasFile('imagenes')) {
+            $r->validate([
+                'imagenes.*' => 'mimes:jpg,jpeg,png,webp|max:5120',
+            ]);
             foreach ($r->file('imagenes') as $file) {
-                $name = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
-                $file->move(public_path('uploads'), $name);
+                $path = $file->store('inmuebles', 'public');
                 ImagenInmueble::create([
                     'id_inmueble' => $inmueble->id_inmueble,
-                    'url_imagen' => '/uploads/'.$name,
+                    'url_imagen'  => '/storage/' . $path,
                 ]);
             }
         }
         if ($r->filled('imagenes_url')) {
             foreach (explode("\n", $r->imagenes_url) as $url) {
                 $url = trim($url);
-                if ($url) ImagenInmueble::create(['id_inmueble' => $inmueble->id_inmueble, 'url_imagen' => $url]);
+                if ($url) {
+                    ImagenInmueble::create([
+                        'id_inmueble' => $inmueble->id_inmueble,
+                        'url_imagen'  => $url,
+                    ]);
+                }
             }
         }
     }

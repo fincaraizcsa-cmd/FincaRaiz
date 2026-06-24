@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Inmueble;
 use App\Models\TipoInmueble;
 use App\Models\TipoNegocio;
@@ -32,13 +33,20 @@ class PropertyController extends Controller
     {
         $inmueble = Inmueble::with('imagenes','imagenesHd','tipo','negocio','asesor')->findOrFail($id);
 
-        // Conteo de visitas
-        $inmueble->increment('visitas');
-        VisitaPropiedad::create([
-            'id_inmueble' => $inmueble->id_inmueble,
-            'ip' => request()->ip(),
-            'user_agent' => substr(request()->userAgent() ?? '', 0, 250),
-        ]);
+        $ip = request()->ip();
+        $yaVisitado = VisitaPropiedad::where('id_inmueble', $inmueble->id_inmueble)
+            ->where('ip', $ip)
+            ->where('fecha', '>=', now()->subHours(4))
+            ->exists();
+
+        if (!$yaVisitado) {
+            $inmueble->increment('visitas');
+            VisitaPropiedad::create([
+                'id_inmueble' => $inmueble->id_inmueble,
+                'ip'          => $ip,
+                'user_agent'  => substr(request()->userAgent() ?? '', 0, 250),
+            ]);
+        }
 
         $similares = Inmueble::with('imagenes')
             ->where('id_tipo_inmueble', $inmueble->id_tipo_inmueble)
@@ -46,7 +54,7 @@ class PropertyController extends Controller
             ->publicas()
             ->limit(3)->get();
 
-        $bancos = \App\Http\Controllers\CreditoController::BANCOS;
+        $bancos = config('bancos');
         return view('pages.propiedad', compact('inmueble','similares','bancos'));
     }
 

@@ -1,114 +1,159 @@
-# FincaRaízPro — Instalación e Integraciones
+# FincaRaízPro — Guía de Instalación con XAMPP
 
-Plataforma inmobiliaria Laravel 12 con integraciones OpenAI, Google Maps, WhatsApp, MercadoPago y Stripe.
+Plataforma inmobiliaria Laravel 12 · PHP 8.2+ · MySQL (XAMPP)
+
+---
 
 ## Requisitos
-- PHP 8.2+ (recomendado 8.4)
-- MySQL 8
-- Composer 2
-- Extensiones: pdo_mysql, mbstring, curl, openssl, bcmath, intl
 
-## Instalación
+| Herramienta | Versión mínima | Descarga |
+|---|---|---|
+| XAMPP | 8.2.x | https://www.apachefriends.org/download.html |
+| Composer | 2.x | https://getcomposer.org |
 
-```bash
-unzip FincaRaizLaravel.zip
-cd FincaRaizLaravel
+XAMPP ya incluye PHP 8.2 y MySQL/MariaDB. No instales MySQL por separado.
+
+---
+
+## Instalación en Windows
+
+### 1. Instalar XAMPP
+1. Descarga **XAMPP 8.2.x** para Windows desde apachefriends.org.
+2. Instala en `C:\xampp` (ruta por defecto).
+3. Abre el **XAMPP Control Panel** y haz clic en **Start** para:
+   - Apache
+   - MySQL
+
+### 2. Agregar PHP al PATH
+1. Inicio → "variables de entorno del sistema" → Variables de entorno → `Path` → Editar → Nuevo.
+2. Agrega: `C:\xampp\php`
+3. Cierra y vuelve a abrir cualquier CMD/PowerShell.
+4. Verifica: `php -v` → debe mostrar PHP 8.2.x
+
+### 3. Instalar Composer
+Descarga e instala desde https://getcomposer.org/Composer-Setup.exe  
+Verifica: `composer --version`
+
+### 4. Crear la base de datos
+1. Abre http://localhost/phpmyadmin
+2. Clic en **New** → Nombre: `finca_raiz_pro` → Collation: `utf8mb4_unicode_ci` → **Create**
+
+### 5. Copiar y configurar el proyecto
+Copia la carpeta `FincaRaiz` a `C:\xampp\htdocs\FincaRaiz`
+
+Abre PowerShell en esa carpeta:
+
+```powershell
+cd C:\xampp\htdocs\FincaRaiz
+copy .env.example .env
+```
+
+El `.env` ya viene configurado para XAMPP (usuario `root`, contraseña vacía, puerto 3306).  
+Solo verifica que estas líneas estén así:
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=finca_raiz_pro
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 6. Instalar dependencias y preparar la app
+
+```powershell
 composer install
-cp .env.example .env
 php artisan key:generate
-# crear BD finca_raiz_pro y configurar credenciales en .env
 php artisan migrate --seed
 php artisan storage:link
+```
+
+### 7. Levantar el servidor
+
+```powershell
 php artisan serve
 ```
 
-Usuarios precargados:
-- Admin: `admin@fincaraiz.com` / `112233`
-- Agente: `agente@fincaraiz.com` / `112233`
+Abre el navegador en: **http://localhost:8000**
 
-## Variables .env requeridas para integraciones
+---
+
+## Instalación en macOS (Intel)
+
+Ver el archivo **`README-DESPLIEGUE-MAC.md`** incluido en este proyecto.
+
+---
+
+## Usuarios precargados
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | admin@fincaraiz.com | `admin123` |
+| Agente | agente@fincaraiz.com | `112233` |
+| Asesor | asesor@fincaraiz.com | `asesor123` |
+| Cliente | cliente@fincaraiz.com | `cliente123` |
+
+---
+
+## URLs de acceso
+
+| Sección | URL |
+|---|---|
+| Sitio público | http://localhost:8000 |
+| Login | http://localhost:8000/login |
+| Panel Admin | http://localhost:8000/admin |
+| Panel Agente | http://localhost:8000/agente |
+| phpMyAdmin | http://localhost/phpmyadmin |
+
+---
+
+## APIs REST disponibles
+
+Base URL: `http://localhost:8000`  
+Formato de respuesta: JSON  
+Herramienta recomendada para probar: **Postman** (https://www.postman.com)
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/inmuebles` | Listar propiedades |
+| POST | `/api/inmuebles` | Crear propiedad |
+| GET | `/api/inmuebles/{id}` | Ver propiedad |
+| PUT | `/api/inmuebles/{id}` | Actualizar propiedad |
+| DELETE | `/api/inmuebles/{id}` | Eliminar propiedad |
+| GET | `/api/clientes` | Listar clientes |
+| POST | `/api/clientes` | Crear cliente |
+| GET | `/api/clientes/{id}` | Ver cliente |
+| PUT | `/api/clientes/{id}` | Actualizar cliente |
+| DELETE | `/api/clientes/{id}` | Eliminar cliente |
+| GET | `/api/solicitudes` | Listar solicitudes |
+| POST | `/api/solicitudes` | Crear solicitud |
+| GET | `/api/solicitudes/{id}` | Ver solicitud |
+| PUT | `/api/solicitudes/{id}` | Actualizar solicitud |
+| DELETE | `/api/solicitudes/{id}` | Eliminar solicitud |
+
+---
+
+## Variables .env opcionales (integraciones externas)
+
+La app funciona sin estas claves. Actívalas cuando las necesites:
 
 ```env
-# OpenAI — Asistente IA + descripciones automáticas
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
-
-# Google Maps — mapas, geocoding, propiedades cercanas
-GOOGLE_MAPS_API_KEY=AIza...
-
-# WhatsApp — botón + API oficial (opcional). El número también se gestiona desde /admin/settings
-WHATSAPP_NUMBER=573000000000
-WHATSAPP_TOKEN=                 # Token Cloud API (opcional)
-WHATSAPP_PHONE_ID=              # Phone Number ID (opcional)
-
-# MercadoPago — destacar propiedades
-MP_ACCESS_TOKEN=APP_USR-...
-MP_PUBLIC_KEY=APP_USR-...
-
-# Stripe — suscripciones agentes + pagos internacionales
-STRIPE_SECRET=sk_live_...
-STRIPE_PUBLISHABLE=pk_live_...
-STRIPE_WEBHOOK_SECRET=whsec_...
+OPENAI_API_KEY=        # Chat IA y descripciones automáticas
+GOOGLE_MAPS_API_KEY=   # Mapas y propiedades cercanas
+WHATSAPP_TOKEN=        # Envío por WhatsApp Business API
+MP_ACCESS_TOKEN=       # MercadoPago
+STRIPE_SECRET=         # Stripe
 ```
 
-## URLs Webhook a registrar
-- MercadoPago: `https://TU_DOMINIO/pagos/webhook/mercadopago`
-- Stripe:      `https://TU_DOMINIO/pagos/webhook/stripe` (eventos: `checkout.session.completed`, `customer.subscription.deleted`)
+---
 
-## Cambios realizados (resumen técnico)
+## Solución de problemas comunes
 
-### Servicios (`app/Services/`)
-- `OpenAiService` — chat completions, generación de descripciones, recomendaciones.
-- `GeocodingService` — Google Geocoding API.
-- `WhatsappService` — link wa.me + envío vía Cloud API.
-- `MercadoPagoService` — preferencias de checkout + consulta de pagos.
-- `StripeService` — Checkout Sessions (pago único y suscripción) + verificación HMAC de webhooks.
-
-### Controladores nuevos
-- `IntegrationsController` — endpoints OpenAI (descripción), geocoding y propiedades cercanas (Haversine).
-- `PaymentController` — planes, checkout MP/Stripe, webhooks, historial.
-- `Admin/SettingsController` — número y mensaje WhatsApp.
-
-### Modelos nuevos
-- `Setting`, `Plan`, `Suscripcion`.
-
-### Migración nueva `2026_01_03_000000_integrations.php`
-Tablas: `settings`, `planes`, `suscripciones`. Columnas añadidas a `transacciones` (`proveedor`, `id_usuario`, `meta`) y a `inmuebles` (`destacado_hasta`). Seeds de 2 planes y configuración WhatsApp.
-
-### Vistas nuevas
-- `pages/planes.blade.php`, `pages/pago-success/failure/pending.blade.php`, `pages/historial-pagos.blade.php`, `admin/settings.blade.php`.
-
-### Vistas modificadas
-- `pages/propiedad.blade.php` — botón WhatsApp + mapa interactivo Google Maps + listado de propiedades cercanas.
-
-### Modelo `Inmueble`
-- Hook `saving`: auto-geocodifica `latitud`/`longitud` desde `direccion + ciudad` cuando hay `GOOGLE_MAPS_API_KEY`.
-
-### `ChatIaController`
-- Usa OpenAI cuando `OPENAI_API_KEY` está configurada (incluye contexto de catálogo + historial). Fallback a reglas si no.
-
-### Rutas nuevas (`routes/web.php`)
-```
-GET   /planes
-POST  /pagos/mp/destacar
-POST  /pagos/stripe/suscribir
-GET   /pagos/success | failure | pending
-POST  /pagos/webhook/mercadopago     (CSRF exento)
-POST  /pagos/webhook/stripe          (CSRF exento, firma verificada)
-GET   /mis-pagos
-GET   /api/cercanas?lat&lng&radio
-GET   /admin/settings
-PUT   /admin/settings
-POST  /admin/propiedades/{id}/ia-descripcion
-POST  /admin/propiedades/{id}/geocode
-```
-
-### Seguridad
-- CSRF activo en todo el sitio excepto `pagos/webhook/*`.
-- Webhook Stripe valida firma HMAC SHA-256 con `STRIPE_WEBHOOK_SECRET`.
-- Todas las llamadas a APIs externas registran auditoría en `api_logs`.
-- Servicios con `enabled()` para degradar limpiamente sin claves.
-
-### Compatibilidad
-- Sin cambios al `style.css`: el diseño negro y dorado se mantiene 100%.
-- Funcionalidades previas (créditos, dashboards, panel agente, chat IA) intactas.
+| Error | Solución |
+|---|---|
+| `php: command not found` | Agrega `C:\xampp\php` al PATH de Windows |
+| `SQLSTATE: Connection refused` | Inicia MySQL desde XAMPP Control Panel |
+| `No application encryption key` | Ejecuta `php artisan key:generate` |
+| `Permission denied` en storage | `icacls storage /grant Everyone:F /T` (Windows) |
+| Imágenes no cargan | Ejecuta `php artisan storage:link` |
+| `Target class not found` | Ejecuta `composer install` |

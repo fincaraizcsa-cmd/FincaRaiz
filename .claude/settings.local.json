@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan *)",
+      "Bash(mysql -u root -e \"SHOW DATABASES;\")",
+      "Skill(artifact-design)",
+      "Artifact",
+      "Bash(php --version)",
+      "Bash(php -v)",
+      "Bash(mysql --version)",
+      "Bash(sudo -n true)",
+      "Bash(lsb_release -a)",
+      "Read(//usr/lib/**)",
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(docker-compose --version)",
+      "Bash(curl -s \"https://www.apachefriends.org/download.html\")",
+      "Bash(curl -L --progress-bar https://downloadsapachefriends.global.ssl.fastly.net/xampp-files/8.2.12/xampp-windows-x64-8.2.12-0-VS16-installer.exe -o '/mnt/c/Users/Diana MO/Downloads/xampp-8.2.12-installer.exe')",
+      "Bash(rm \"/mnt/c/Users/Diana MO/Downloads/xampp-8.2.12-installer.exe\")",
+      "Bash(curl -L --progress-bar https://sourceforge.net/projects/xampp/files/XAMPP%20Windows/8.2.12/xampp-windows-x64-8.2.12-0-VS16-installer.exe/download -o '/mnt/c/Users/Diana MO/Downloads/xampp-8.2.12-installer.exe' --max-time 240)",
+      "Bash(echo \"Exit: $?\")"
+    ]
+  }
+}

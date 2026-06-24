@@ -45,7 +45,7 @@
         <h5 class="serif">Acciones rápidas</h5>
         <div class="d-flex flex-wrap gap-2 mt-2">
             <a href="{{ route('agente.creditos.index') }}" class="btn btn-gold"><i class="fas fa-list"></i> Ver créditos</a>
-            <a href="{{ route('agente.info.index') }}" class="btn btn-outline-gold"><i class="fas fa-envelope"></i> Solicitudes información</a>
+            <a href="{{ route('agente.solicitudes-informacion.index') }}" class="btn btn-outline-gold"><i class="fas fa-envelope"></i> Solicitudes información</a>
             <a href="{{ route('agente.creditos.pdf') }}" target="_blank" class="btn btn-outline-dark"><i class="fas fa-file-pdf"></i> Reporte PDF</a>
             <a href="{{ route('agente.creditos.excel') }}" class="btn btn-outline-dark"><i class="fas fa-file-excel"></i> Exportar Excel</a>
         </div>

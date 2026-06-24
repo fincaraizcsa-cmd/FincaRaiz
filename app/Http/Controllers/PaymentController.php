@@ -22,6 +22,10 @@ class PaymentController extends Controller
     public function destacarMP(Request $r, MercadoPagoService $mp)
     {
         $r->validate(['id_inmueble'=>'required|integer','id_plan'=>'required|integer']);
+
+        $userId = session('user')['id'] ?? null;
+        if (!$userId) return redirect()->route('login');
+
         $plan = Plan::findOrFail($r->id_plan);
         $inm  = Inmueble::findOrFail($r->id_inmueble);
 
@@ -39,7 +43,7 @@ class PaymentController extends Controller
         Transaccion::create([
             'id_inmueble'=>$inm->id_inmueble,'monto'=>$plan->precio,'tipo'=>'destacar',
             'proveedor'=>'mercadopago','referencia'=>$pref['id'],'estado'=>'Pendiente',
-            'id_usuario'=>session('user.id'),
+            'id_usuario'=>$userId,
             'meta'=>json_encode(['id_plan'=>$plan->id_plan,'dias'=>$plan->duracion_dias]),
         ]);
         return redirect()->away($pref['init'] ?? $pref['sand']);
@@ -50,7 +54,7 @@ class PaymentController extends Controller
     {
         $r->validate(['id_plan'=>'required|integer']);
         $plan = Plan::findOrFail($r->id_plan);
-        $userId = session('user.id');
+        $userId = session('user')['id'] ?? null;
         if (!$userId) return redirect()->route('login');
 
         if ($plan->stripe_price_id) {
@@ -144,7 +148,7 @@ class PaymentController extends Controller
     /** Historial del usuario. */
     public function historial()
     {
-        $userId = session('user.id');
+        $userId = session('user')['id'] ?? null;
         $trx  = Transaccion::where('id_usuario',$userId)->orderByDesc('id_transaccion')->limit(100)->get();
         $subs = Suscripcion::with('plan')->where('id_usuario',$userId)->orderByDesc('id_suscripcion')->get();
         return view('pages.historial-pagos', compact('trx','subs'));
